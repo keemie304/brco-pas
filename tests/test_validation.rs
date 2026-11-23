@@ -473,3 +473,33 @@ fn test_if_validate_request_type_catches_mismatch() {
   assert!(!result);
 }
 
+// General tests
+
+#[test]
+fn test_if_validation_rs_catches_empty_submission() {
+  let test_submission = SubmittedProposal::new(
+    String::from(""),
+    String::from(""),
+    String::from(""),
+    String::from(""),
+    vec![
+      RequestType::Increase,
+      RequestType::AnnualReview,
+    ],
+  );
+
+  let test_extracted = PDFExtract::new(
+    String::from("123456"),
+    String::from("Test Customer"),
+    String::from("Test AO"),
+    String::from("100"),
+    vec![
+      RequestType::Increase,
+      RequestType::AnnualReview,
+    ],
+  );
+
+  let result: bool = validate(&test_submission, &test_extracted);
+
+  assert!(!result);
+}

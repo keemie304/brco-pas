@@ -10,18 +10,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
   println!("PARSING PDF....");
 
-  let filepath = parse_pdf("sample_data/sample_proposal_five_v2.pdf")?;
+  let filepath = parse_pdf("sample_data/sample_proposal_four_v2.pdf")?;
 
   println!("PDF SUCCESSFULLY PARSED - DETAILS EXTRACTED ARE \n {:#?}",filepath);
 
   println!("GETTING SUBMITTED DETAILS...");
 
   let submission = SubmittedProposal::new(
-    String::from("900484"),
-    String::from("Test Customer 4 Pte Ltd"),
-    String::from("Test AO Five"),
-    String::from("121"),
-    vec![RequestType::Increase, RequestType::InterimReview],
+    String::from("102965"),
+    String::from("Test Four Sendirian Berhad"),
+    String::from("Test AO Four"),
+    String::from("106"),
+    vec![RequestType::Discussion, RequestType::AnnualReview],
   );
 
 
@@ -30,16 +30,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
   let validation_check = validate(&submission, &filepath);
 
   let mut conn = initialise_database(DB_FILEPATH)?;
-
+  /*
   if validation_check  {
-    create_entry(&mut conn, &submission, 2027)?;
+    create_entry(&mut conn, &submission, 2026)?;
   } else {
     println!("Data mismatch, submitted proposal cannot be logged onto database until manual review");
   }
 
-  
+   */
 
-  let query = query_proposal(&conn, "CB270003")?;
+  let query = query_proposal(&conn, "CB260009")?;
 
   println!("{:#?}",query);
 

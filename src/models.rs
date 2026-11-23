@@ -112,6 +112,29 @@ impl PDFExtract {
   }
 }
 
+pub struct SubmissionId {
+  submission_id: String,
+  credit_proposal_id: String,
+  ao_name: String,
+  ao_code:String,
+  submission_date:String,
+}
+impl SubmissionId {
+  pub fn new (
+    submission_id:String,
+    credit_proposal_id: String,
+    ao_name: String,
+    ao_code:String,
+    submission_date:String,
+  ) -> Self {
+    Self{submission_id,credit_proposal_id,ao_name,ao_code,submission_date}
+  }
+}
+
+
+
+
+
 //declaring enums for immutable fields
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Approver {
