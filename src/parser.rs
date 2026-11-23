@@ -76,13 +76,12 @@ pub fn extract_cif(markdown:&str) -> Result<String,String> {
 pub fn extract_name(markdown:&str) -> Result<String,String> {
 
 
-  //initialising the Regex Customer Name pattern
   let name_pattern = Regex::new(CUSTOMER_NAME_PATTERN).map_err(|e| e.to_string())?;
 
-  //finding cif
+  
   let captured_name: regex::Captures<'_> = name_pattern.captures(markdown).ok_or("Customer name not found in uploaded Credit Proposal")?;
 
-  //extract cif from captured_cif
+  
   let customer_name = captured_name.get(1).ok_or("CIF is missing")?.as_str().trim().to_string();
 
   Ok(customer_name)
@@ -98,7 +97,7 @@ pub fn extract_ao_name(markdown:&str) ->Result<String,String> {
   let captured_name: regex::Captures<'_> = ao_name_pattern.captures(markdown).ok_or("AO name not found in uploaded Credit Proposal")?;
 
   //extract cif from captured_cif
-  let ao_name: String = captured_name.get(1).ok_or("CIF is missing")?.as_str().to_string();
+  let ao_name: String = captured_name.get(1).ok_or("CIF is missing")?.as_str().trim().to_string();
 
   Ok(ao_name)
 

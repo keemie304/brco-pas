@@ -5,7 +5,7 @@ from the Credit Proposal and evaluates whether they are a match.
 A match will return 'true' while a mismatch will return 'false'.
 
  */
-use crate::models::{SubmittedProposal,PDFExtract};
+use crate::models::{SubmittedProposal,PDFExtract,RequestType};
 
 pub fn validate(submission: &SubmittedProposal, extracted: &PDFExtract) -> bool {
 
@@ -13,17 +13,25 @@ pub fn validate(submission: &SubmittedProposal, extracted: &PDFExtract) -> bool 
 
   let name_check: bool = validate_name(&submission, &extracted);
 
-  let mut pass:bool;
+  let ao_name_check: bool = validate_ao_name(&submission, &extracted);
 
-  if cif_check && name_check {
-    println!("Both data in Credit Proposal Submission and Credit Proposal matches");
-    pass = true;
-  } else {
-    println!("Data Mismatch");
-    pass = false;
-  };
+  let ao_code_check: bool = validate_ao_code(&submission, &extracted);
 
-  pass
+  let request_type_check: bool = validate_ao_request_type(&submission, &extracted);
+
+  let validator: bool = cif_check && name_check && ao_name_check && ao_code_check && request_type_check;
+
+  match validator {
+    false => {
+      println!("Data mismatch found between submitted details and uploaded credit proposal");
+      validator
+    }
+    true => {
+      println!("Data on submitted details and uploaded credit proposal matches.");
+      validator
+    }
+  }
+
 
 }
 
@@ -34,7 +42,16 @@ pub fn validate_cif(submission: &SubmittedProposal,extracted:&PDFExtract) -> boo
 
   let matched: bool = submission_cif == extract_cif;
 
-  matched
+  match matched {
+    false => {
+      println!("CIF on Submission and Uploaded credit proposal does not match");
+      matched
+    }
+    true => {
+      println!("CIF on Submission and Uploaded Credit proposal matches.");
+      matched
+    }
+  }
 
 }
 
@@ -45,6 +62,69 @@ pub fn validate_name(submission: &SubmittedProposal,extracted:&PDFExtract) -> bo
 
   let matched: bool = submission_name == extract_name;
 
-  matched
+  match matched {
+    false => {
+      println!("Customer Name on Submission and Uploaded credit proposal does not match");
+      matched
+    }
+    true => {
+      println!("Customer Name on Submission and Uploaded Credit proposal matches.");
+      matched
+    }
 
+  }
+}
+
+pub fn validate_ao_name(submission:&SubmittedProposal,extracted:&PDFExtract) -> bool {
+  let submitted_ao_name: &str = submission.get_submitted_ao_name();
+
+  let extracted_ao_name: &str = extracted.get_extracted_ao_name();
+
+  let matched: bool = submitted_ao_name == extracted_ao_name;
+
+  match matched {
+    false => {
+      println!("AO Name on Submission and Uploaded Credit Proposal does not match")
+    }
+    true => {
+      println!("AO Name on Submission and Uploaded Credit proposal matches")
+    }
+  }
+  matched
+}
+
+pub fn validate_ao_code(submission:&SubmittedProposal,extracted:&PDFExtract) -> bool {
+  let submitted_ao_code: &str = submission.get_submitted_ao_code();
+
+  let extracted_ao_code: &str = extracted.get_extracted_ao_code();
+
+  let matched: bool = submitted_ao_code == extracted_ao_code;
+
+  match matched {
+    false => {
+      println!("AO Code on Submission and Uploaded Credit Proposal does not match")
+    }
+    true => {
+      println!("AO Code on Submission and Uploaded Credit proposal matches")
+    }
+  }
+  matched
+}
+
+pub fn validate_ao_request_type(submission:&SubmittedProposal,extracted:&PDFExtract) -> bool {
+  let submitted_ao_request_type: &Vec<RequestType> = submission.get_submitted_request_type();
+
+  let extracted_request_type: &Vec<RequestType> = extracted.get_extracted_request_type();
+
+  let matched: bool = submitted_ao_request_type == extracted_request_type;
+
+  match matched {
+    false => {
+      println!("Request Type on Submission and Uploaded Credit Proposal does not match")
+    }
+    true => {
+      println!("Request Type on Submission and Uploaded Credit proposal matches")
+    }
+  }
+  matched
 }
