@@ -6,11 +6,17 @@ use brco_pas::database::{initialise_database,create_entry,query_proposal};
 
 
 
-const DB_FILEPATH: &str = "db/test_db_one.db";
+const DB_FILEPATH: &str = "db/test_db_two.db";
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
 
+  println!("PARSING PDF....");
+
   let filepath = parse_pdf("sample_data/sample_proposal_five_v2.pdf")?;
+
+  println!("PDF SUCCESSFULLY PARSED - DETAILS EXTRACTED ARE \n {:#?}",filepath);
+
+  println!("GETTING SUBMITTED DETAILS...");
 
   let submission = SubmittedProposal::new(
     String::from("900484"),
@@ -20,24 +26,22 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     vec![RequestType::Increase, RequestType::InterimReview],
   );
 
-  println!("{:?}\n",filepath);
 
-  println!("{:?}\n", submission);
+  println!("SUBMITTED DETAILS RECEIVED\n {:#?}\n", submission);
 
   let validation_check = validate(&submission, &filepath);
 
-  let mut conn = initialise_database("db/test_db_two.db")?;
+  let mut conn = initialise_database(DB_FILEPATH)?;
 
   if validation_check  {
-    let entry = create_entry(&mut conn, &submission, 2027)?;
-    println!("{:?}",entry);
+    create_entry(&mut conn, &submission, 2027)?;
   } else {
     println!("Data mismatch");
   }
 
   
 
-  let query = query_proposal(&conn, "CB270001")?;
+  let query = query_proposal(&conn, "CB270002")?;
 
   println!("{:?}",query);
 
