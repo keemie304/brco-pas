@@ -1,11 +1,9 @@
-use brco_pas::models::RequestType::InterimReview;
 use brco_pas::models::{SubmittedProposal,RequestType};
 use brco_pas::validation::{validate};
 use brco_pas::parser::{parse_pdf};
 use brco_pas::database::{initialise_database,create_entry,query_proposal};
 
-
-
+//declaring program constants
 const DB_FILEPATH: &str = "db/test_db_two.db";
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -20,7 +18,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
   let submission = SubmittedProposal::new(
     String::from("900484"),
-    String::from("Test Customer 5 Pte Ltd"),
+    String::from("Test Customer 4 Pte Ltd"),
     String::from("Test AO Five"),
     String::from("121"),
     vec![RequestType::Increase, RequestType::InterimReview],
@@ -36,14 +34,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
   if validation_check  {
     create_entry(&mut conn, &submission, 2027)?;
   } else {
-    println!("Data mismatch");
+    println!("Data mismatch, submitted proposal cannot be logged onto database until manual review");
   }
 
   
 
-  let query = query_proposal(&conn, "CB270002")?;
+  let query = query_proposal(&conn, "CB270003")?;
 
-  println!("{:?}",query);
+  println!("{:#?}",query);
 
   Ok(())
 
