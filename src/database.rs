@@ -33,30 +33,48 @@ pub fn initialise_database(filepath: &str) -> Result<Connection> {
         REFERENCES CreditProposal(credit_proposal_id)  
       );
 
-      CREATE TABLE IF NOT EXISTS SubmissionIdSequences (
-        registration_year INTEGER NOT NULL,
-        last_sequence INTEGER NOT NULL
-          CHECK (last_sequence BETWEEN 1 AND 9999)
-        PRIMARY KEY (registration_year
-      );
+    CREATE TABLE IF NOT EXISTS SubmissionIdSequences (
+      registration_year INTEGER NOT NULL,
+      last_sequence INTEGER NOT NULL
+        CHECK (last_sequence BETWEEN 1 AND 9999)
+
+      PRIMARY KEY (registration_year
+    );
       "
   )?;
 
   Ok(conn)
 }
 
+
+pub fn log_submission(
+  conn: &mut Connection,
+  submission: &SubmittedProposal,
+  year:i32,
+  month:i32,
+) -> Result
+
 pub fn create_entry(
   conn: &mut Connection,
   proposal: &SubmittedProposal,
   year:i32,
+  month: i32,
 ) -> Result<CreditProposal> {
 
   let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
-  let sequence = next_proposal_id_sequence(&tx, year)?;
+  let proposal_id_sequence = next_proposal_id_sequence(&tx, year)?;
   let proposal_id =  format!(
     "CB{:02}{:04}",
     year % 100,
-    sequence,
+    proposal_id_sequence,
+  );
+
+  let submission_id_sequence: i64 = next_submission_id_sequence(&tx, year,month)?;
+  let submission_id:String = format!(
+    "SUB{:02}{:02}{:04}",
+    year %100,
+    month%100,
+    proposal_id_sequence,
   );
 
   tx.execute (
@@ -82,6 +100,10 @@ pub fn create_entry(
         ],
     )?;
   }
+
+  tx.execute(
+    "INSERT INTO "
+  )
   tx.commit()?;
 
   println!("Credit proposal logged. Proposal ID is {}",proposal_id);
@@ -190,10 +212,23 @@ fn next_proposal_id_sequence (
   Ok(sequence)
 }
 
-fn next_submission_id_sequence (
+fn next_submission_id_sequence(
   tx: &rusqlite::Transaction<'_>,
   year:i32,
+  month:i32,
 ) -> rusqlite::Result<i64> {
   let sequence: i64 = tx.query_row(
-    "INSERT INTO", params, f)
+    "INSERT INTO SubmissionIdSequences (
+    registration_year,
+    registration_month,
+    last_sequence)
+    VALUES(?1,1)
+    ON CONFLICT(registration_year)
+    DO UPDATE SET last_sequence = last_sequence+1
+    RETURNING last_sequence",
+    params![year,month],
+    |row|row.get(0),
+
+  )?;
+  Ok(sequence)
 }

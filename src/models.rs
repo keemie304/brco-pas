@@ -108,7 +108,7 @@ impl PDFExtract {
   pub fn get_extracted_ao_code(&self) -> &str {
     &self.extract_ao_code
   }
-  pub fn get_extracted_request_type(&self) -> &Vec<RequestType> {
+  pub fn get_extracted_request_type(&self) -> &[RequestType] {
     &self.extract_request_type
   }
 }
