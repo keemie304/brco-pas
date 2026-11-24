@@ -3,28 +3,27 @@ This file contains the datastructs and its associated functions that will be use
 Throughout the program, the Primary identifier will be Credit_Proposal_ID which is in the format: CBYYXXXX
 */
 #[derive(Debug)]
-pub struct SubmittedProposal {
+pub struct Submission {
   customer_cif: String,
   customer_name: String,
   ao_name: String,
-  ao_code: String,
+  ao_code:String,
   request_type: Vec<RequestType>,
-  verification_status: VerificationStatus,
 }
-impl SubmittedProposal {
+impl Submission {
   pub fn new (
     customer_cif: String,
     customer_name: String,
-    ao_name: String,
-    ao_code: String,
+    ao_name:String,
+    ao_code:String,
     request_type: Vec<RequestType>,
   ) -> Self {
-    Self{customer_cif,customer_name,ao_name,ao_code,request_type,verification_status:VerificationStatus::Pending}
+    Self{customer_cif,customer_name,ao_name,ao_code,request_type}
   }
-  pub fn get_submitted_cif(&self) -> &str {
+  pub fn get_submitted_customer_cif(&self) -> &str {
     &self.customer_cif
   }
-  pub fn get_submitted_name(&self) -> &str {
+  pub fn get_submitted_customer_name(&self) -> &str {
     &self.customer_name
   }
   pub fn get_submitted_ao_name(&self) -> &str {
@@ -35,6 +34,38 @@ impl SubmittedProposal {
   }
   pub fn get_submitted_request_type(&self) -> &Vec<RequestType> {
     &self.request_type
+  }
+}
+
+
+#[derive(Debug)]
+pub struct SubmittedProposal {
+  submission_id:String,
+  submission: Submission,
+  verification_status: VerificationStatus,
+}
+impl SubmittedProposal {
+  pub fn new (
+    submission_id:String,
+    submission: Submission,
+    verification_status: VerificationStatus,
+  ) -> Self {
+    Self{submission_id, submission, verification_status}
+  }
+  pub fn get_submission_cif(&self) -> &str {
+    &self.submission.customer_cif
+  }
+  pub fn get_submission_name(&self) -> &str {
+    &self.submission.customer_name
+  }
+  pub fn get_submitted_ao_name(&self) -> &str {
+    &self.submission.ao_name
+  }
+  pub fn get_submitted_ao_code(&self) -> &str {
+    &self.submission.ao_code
+  }
+  pub fn get_submitted_request_type(&self) -> &Vec<RequestType> {
+    &self.submission.request_type
   }
 }
 

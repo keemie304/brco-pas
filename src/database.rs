@@ -10,10 +10,19 @@ pub fn initialise_database(filepath: &str) -> Result<Connection> {
   conn.execute_batch(
     "CREATE TABLE IF NOT EXISTS CreditProposal (
     credit_proposal_id TEXT PRIMARY KEY,
-    customer_name TEXT NOT NULL,
     customer_cif TEXT NOT NULL,
+    customer_name TEXT NOT NULL,
     ao_name TEXT NOT NULL,
     ao_code TEXT NOT NULL
+    
+    );
+
+    CREATE TABLE IF NOT EXISTS Submissions (
+      submission_id TEXT PRIMARY KEY,
+      customer_cif TEXT NOT NULL,
+      customer_name TEXT NOT NULL,
+      ao_name TEXT NOT NULL,
+      ao_code TEXT NOT NULL
     );
     
 
@@ -22,6 +31,25 @@ pub fn initialise_database(filepath: &str) -> Result<Connection> {
       last_sequence INTEGER NOT NULL
         CHECK (last_sequence BETWEEN 1 AND 9999)
         );
+    
+    CREATE TABLE IF NOT EXISTS SubmissionIdSequences (
+      registration_year INTEGER NOT NULL,
+      registration_month INTEGER NOT NULL, 
+      last_sequence INTEGER NOT NULL
+        CHECK (last_sequence BETWEEN 1 AND 9999)
+
+      PRIMARY KEY (registration_year
+    );
+
+    CREATE TABLE IF NOT EXITS SubmittedRequestTypes(
+      submission_id TEXT NOT NULL,
+      request_type TEXT NOT NULL,
+
+      PRIMARY KEY (submission_id, request_type),
+
+      FOREIGN KEY (submisison_id)
+        REFERENCES Submissions(submission_id)
+    );
         
     CREATE TABLE IF NOT EXISTS ProposalRequestTypes (
       credit_proposal_id TEXT NOT NULL,
@@ -32,14 +60,6 @@ pub fn initialise_database(filepath: &str) -> Result<Connection> {
       FOREIGN KEY (credit_proposal_id)
         REFERENCES CreditProposal(credit_proposal_id)  
       );
-
-    CREATE TABLE IF NOT EXISTS SubmissionIdSequences (
-      registration_year INTEGER NOT NULL,
-      last_sequence INTEGER NOT NULL
-        CHECK (last_sequence BETWEEN 1 AND 9999)
-
-      PRIMARY KEY (registration_year
-    );
       "
   )?;
 
@@ -52,7 +72,24 @@ pub fn log_submission(
   submission: &SubmittedProposal,
   year:i32,
   month:i32,
-) -> Result
+) -> Result<SubmittedProposal> {
+  let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
+
+  let submission_id_sequence: i64 = next_submission_id_sequence(&tx, year, month)?;
+  let submission_id:String = format!(
+    "SUB{:02}{:02}{:04}",
+    year % 100,
+    month % 100,
+    submission_id_sequence,
+  );
+
+  tx.execute(
+    "INSERT INTO Submissions (submission_id,customer_cif,customer_name,ao_name,ao_code) VALU"
+  )
+
+  //UNFINISHED HERE. halted to work on models.rs
+
+}
 
 pub fn create_entry(
   conn: &mut Connection,
