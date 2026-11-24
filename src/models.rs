@@ -9,6 +9,7 @@ pub struct SubmittedProposal {
   ao_name: String,
   ao_code: String,
   request_type: Vec<RequestType>,
+  verification_status: VerificationStatus,
 }
 impl SubmittedProposal {
   pub fn new (
@@ -18,7 +19,7 @@ impl SubmittedProposal {
     ao_code: String,
     request_type: Vec<RequestType>,
   ) -> Self {
-    Self{customer_cif,customer_name,ao_name,ao_code,request_type}
+    Self{customer_cif,customer_name,ao_name,ao_code,request_type,verification_status:VerificationStatus::Pending}
   }
   pub fn get_submitted_cif(&self) -> &str {
     &self.customer_cif
@@ -138,8 +139,10 @@ pub enum Approver {
   CCC,
   EXCO,
 }
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum VerificationStatus {
+  #[default]
+  Pending,
   Verified,
   Mismatch,
   ManualReview,
@@ -147,6 +150,7 @@ pub enum VerificationStatus {
 impl VerificationStatus {
   pub fn as_str(&self) -> &'static str {
     match self  {
+      VerificationStatus::Pending => "Pending",
       VerificationStatus::Verified => "Verified",
       VerificationStatus::Mismatch => "Mismatch",
       VerificationStatus::ManualReview => "Manual Review",
@@ -154,10 +158,9 @@ impl VerificationStatus {
   }
 }
 
-
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq,Default)]
 enum SubmissionStatus {
+  #[default]
   Pending,
   Accepted,
   RequiresAmendment,
