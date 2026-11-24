@@ -131,10 +131,6 @@ impl SubmissionId {
   }
 }
 
-
-
-
-
 //declaring enums for immutable fields
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Approver {
@@ -143,16 +139,39 @@ pub enum Approver {
   EXCO,
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum VerificationStatus {
+pub enum VerificationStatus {
   Verified,
   Mismatch,
   ManualReview,
 }
+impl VerificationStatus {
+  pub fn as_str(&self) -> &'static str {
+    match self  {
+      VerificationStatus::Verified => "Verified",
+      VerificationStatus::Mismatch => "Mismatch",
+      VerificationStatus::ManualReview => "Manual Review",
+    }
+  }
+}
+
+
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum SubmissionStatus {
+  Pending,
   Accepted,
   RequiresAmendment,
 }
+impl SubmissionStatus {
+  pub fn as_str(&self) -> &'static str {
+    match self {
+      SubmissionStatus::Pending => "Pending",
+      SubmissionStatus::Accepted => "Accepted",
+      SubmissionStatus::RequiresAmendment => "Required Amendment",
+    }
+  }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RequestType {
   New,
@@ -178,3 +197,4 @@ impl RequestType {
     }
   }
 }
+

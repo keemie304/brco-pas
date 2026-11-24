@@ -32,6 +32,13 @@ pub fn initialise_database(filepath: &str) -> Result<Connection> {
       FOREIGN KEY (credit_proposal_id)
         REFERENCES CreditProposal(credit_proposal_id)  
       );
+
+      CREATE TABLE IF NOT EXISTS SubmissionIdSequences (
+        registration_year INTEGER NOT NULL,
+        last_sequence INTEGER NOT NULL
+          CHECK (last_sequence BETWEEN 1 AND 9999)
+        PRIMARY KEY (registration_year
+      );
       "
   )?;
 
@@ -45,7 +52,7 @@ pub fn create_entry(
 ) -> Result<CreditProposal> {
 
   let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
-  let sequence = next_sequence(&tx, year)?;
+  let sequence = next_proposal_id_sequence(&tx, year)?;
   let proposal_id =  format!(
     "CB{:02}{:04}",
     year % 100,
@@ -164,8 +171,8 @@ pub fn query_proposal(
 }
 
 
-//declaring non public functions for the proposal id generator
-fn next_sequence (
+//declaring non public functions for the proposal id & submisison id generator
+fn next_proposal_id_sequence (
   tx: &rusqlite::Transaction<'_>,
   year: i32,
 ) -> rusqlite::Result<i64> {
@@ -181,4 +188,12 @@ fn next_sequence (
     |row| row.get(0),
   )?;
   Ok(sequence)
+}
+
+fn next_submission_id_sequence (
+  tx: &rusqlite::Transaction<'_>,
+  year:i32,
+) -> rusqlite::Result<i64> {
+  let sequence: i64 = tx.query_row(
+    "INSERT INTO", params, f)
 }
