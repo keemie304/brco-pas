@@ -258,26 +258,9 @@ impl RequestType {
   
 }
 
-/*
-
-struct currently unused
-
-pub struct SubmissionId {
-  submission_id: String,
-  credit_proposal_id: String,
-  ao_name: String,
-  ao_code:String,
-  submission_date:String,
+pub enum ValidationError {
+  CIFMismatch,
+  CustomerNameMismatch,
+  AONameMismatch,
+  
 }
-impl SubmissionId {
-  pub fn new (
-    submission_id:String,
-    credit_proposal_id: String,
-    ao_name: String,
-    ao_code:String,
-    submission_date:String,
-  ) -> Self {
-    Self{submission_id,credit_proposal_id,ao_name,ao_code,submission_date}
-  }
-}
- */
