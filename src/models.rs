@@ -17,22 +17,23 @@ impl Submission {
     ao_name:String,
     ao_code:String,
     request_type: Vec<RequestType>,
+  
   ) -> Self {
     Self{customer_cif,customer_name,ao_name,ao_code,request_type}
   }
-  pub fn get_submitted_customer_cif(&self) -> &str {
+  pub fn get_submission_customer_cif(&self) -> &str {
     &self.customer_cif
   }
-  pub fn get_submitted_customer_name(&self) -> &str {
+  pub fn get_submission_customer_name(&self) -> &str {
     &self.customer_name
   }
-  pub fn get_submitted_ao_name(&self) -> &str {
+  pub fn get_submission_ao_name(&self) -> &str {
     &self.ao_name
   }
-  pub fn get_submitted_ao_code(&self) -> &str {
+  pub fn get_submission_ao_code(&self) -> &str {
     &self.ao_code
   }
-  pub fn get_submitted_request_type(&self) -> &Vec<RequestType> {
+  pub fn get_submission_request_type(&self) -> &[RequestType] {
     &self.request_type
   }
 }
@@ -42,20 +43,36 @@ impl Submission {
 pub struct SubmittedProposal {
   submission_id:String,
   submission: Submission,
+  credit_proposal_id: Option<String>,
   verification_status: VerificationStatus,
+  submission_status: SubmissionStatus,
 }
 impl SubmittedProposal {
   pub fn new (
     submission_id:String,
     submission: Submission,
-    verification_status: VerificationStatus,
   ) -> Self {
-    Self{submission_id, submission, verification_status}
+    Self{submission_id, submission,credit_proposal_id:None,verification_status:VerificationStatus::Pending,submission_status: SubmissionStatus::Received}
   }
-  pub fn get_submission_cif(&self) -> &str {
+  pub fn from_database(
+    submission_id:String,
+    submission: Submission,
+    credit_proposal_id: Option<String>,
+    verification_status: VerificationStatus,
+    submission_status: SubmissionStatus
+  ) -> Self {
+    Self{submission_id,submission,credit_proposal_id,verification_status,submission_status}
+  }
+  pub fn get_submission_id(&self) -> &str {
+    &self.submission_id
+  }
+  pub fn get_credit_proposal_id(&self) -> Option<&str> {
+    self.credit_proposal_id.as_deref()
+  }
+  pub fn get_submitted_cif(&self) -> &str {
     &self.submission.customer_cif
   }
-  pub fn get_submission_name(&self) -> &str {
+  pub fn get_submitted_name(&self) -> &str {
     &self.submission.customer_name
   }
   pub fn get_submitted_ao_name(&self) -> &str {
@@ -64,8 +81,33 @@ impl SubmittedProposal {
   pub fn get_submitted_ao_code(&self) -> &str {
     &self.submission.ao_code
   }
-  pub fn get_submitted_request_type(&self) -> &Vec<RequestType> {
+  pub fn get_submitted_request_type(&self) -> &[RequestType] {
     &self.submission.request_type
+  }
+  pub fn get_verification_status(&self) -> &VerificationStatus {
+    &self.verification_status
+  }
+  pub fn get_submission_status(&self) -> &SubmissionStatus {
+    &self.submission_status
+  }
+  // private methods to update verification status & submission_status
+  pub(crate) fn set_verification_status(
+    &mut self,
+    status: VerificationStatus,
+  ) {
+    self.verification_status = status;
+  }
+  pub(crate) fn set_submission_status(
+    &mut self,
+    status: SubmissionStatus
+  ) {
+    self.submission_status = status;
+  }
+  pub(crate) fn assign_credit_proposal_id (
+    &mut self,
+    id: String,
+  ) {
+    self.credit_proposal_id = Some(id);
   }
 }
 
@@ -104,7 +146,7 @@ impl CreditProposal {
   pub fn get_proposal_ao_code(&self) -> &str {
     &self.ao_code
   }
-  pub fn get_proposal_request_type(&self) -> &Vec<RequestType> {
+  pub fn get_proposal_request_type(&self) -> &[RequestType] {
     &self.request_type
   }
 }
@@ -144,24 +186,7 @@ impl PDFExtract {
   }
 }
 
-pub struct SubmissionId {
-  submission_id: String,
-  credit_proposal_id: String,
-  ao_name: String,
-  ao_code:String,
-  submission_date:String,
-}
-impl SubmissionId {
-  pub fn new (
-    submission_id:String,
-    credit_proposal_id: String,
-    ao_name: String,
-    ao_code:String,
-    submission_date:String,
-  ) -> Self {
-    Self{submission_id,credit_proposal_id,ao_name,ao_code,submission_date}
-  }
-}
+
 
 //declaring enums for immutable fields
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -175,7 +200,7 @@ pub enum VerificationStatus {
   #[default]
   Pending,
   Verified,
-  Mismatch,
+  RequiresAmendment,
   ManualReview,
 }
 impl VerificationStatus {
@@ -183,25 +208,25 @@ impl VerificationStatus {
     match self  {
       VerificationStatus::Pending => "Pending",
       VerificationStatus::Verified => "Verified",
-      VerificationStatus::Mismatch => "Mismatch",
+      VerificationStatus::RequiresAmendment => "RequiresAmendment",
       VerificationStatus::ManualReview => "Manual Review",
     }
   }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq,Default)]
-enum SubmissionStatus {
+pub enum SubmissionStatus {
   #[default]
-  Pending,
+  Received,
   Accepted,
   RequiresAmendment,
 }
 impl SubmissionStatus {
   pub fn as_str(&self) -> &'static str {
     match self {
-      SubmissionStatus::Pending => "Pending",
+      SubmissionStatus::Received => "Received",
       SubmissionStatus::Accepted => "Accepted",
-      SubmissionStatus::RequiresAmendment => "Required Amendment",
+      SubmissionStatus::RequiresAmendment => "Requires Amendment",
     }
   }
 }
@@ -230,5 +255,29 @@ impl RequestType {
             RequestType::Discussion => "Discussion",
     }
   }
+  
 }
 
+/*
+
+struct currently unused
+
+pub struct SubmissionId {
+  submission_id: String,
+  credit_proposal_id: String,
+  ao_name: String,
+  ao_code:String,
+  submission_date:String,
+}
+impl SubmissionId {
+  pub fn new (
+    submission_id:String,
+    credit_proposal_id: String,
+    ao_name: String,
+    ao_code:String,
+    submission_date:String,
+  ) -> Self {
+    Self{submission_id,credit_proposal_id,ao_name,ao_code,submission_date}
+  }
+}
+ */

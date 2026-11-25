@@ -112,9 +112,9 @@ pub fn validate_ao_code(submission:&SubmittedProposal,extracted:&PDFExtract) -> 
 }
 
 pub fn validate_ao_request_type(submission:&SubmittedProposal,extracted:&PDFExtract) -> bool {
-  let submitted_ao_request_type: &Vec<RequestType> = submission.get_submitted_request_type();
+  let submitted_ao_request_type= submission.get_submitted_request_type().to_vec();
 
-  let extracted_request_type: &Vec<RequestType> = extracted.get_extracted_request_type();
+  let extracted_request_type  = extracted.get_extracted_request_type().to_vec();
 
   let matched: bool = submitted_ao_request_type == extracted_request_type;
 
