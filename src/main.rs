@@ -28,17 +28,22 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
   println!("SUBMITTED DETAILS RECEIVED\n {:#?}\n", submission);
 
 
+
+
+
   let mut conn = initialise_database(DB_FILEPATH)?;
 
   let mut db_submission = log_submission(&mut conn, submission, 2026, 12)?;
 
   println!("Submission logged in {:#?}",db_submission);
 
-  update_verification_status(&conn, &mut db_submission, VerificationStatus::Verified)?;
+  let validate = validate(&db_submission, &filepath);
+
+  update_verification_status(&conn, &mut db_submission, validate)?;
 
   let cp_registration = log_credit_proposal(&mut conn,&mut db_submission,2026)?;
 
-  let queried_submission = query_submission(&conn, "SUB26120005")?;
+  let queried_submission = query_submission(&conn, "SUB26120006")?;
 
   println!("queried_submission is {:#?}\n",queried_submission);
 

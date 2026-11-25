@@ -5,9 +5,9 @@ from the Credit Proposal and evaluates whether they are a match.
 A match will return 'true' while a mismatch will return 'false'.
 
  */
-use crate::models::{SubmittedProposal,PDFExtract,RequestType};
+use crate::models::{SubmittedProposal,PDFExtract,RequestType,VerificationStatus};
 
-pub fn validate(submission: &SubmittedProposal, extracted: &PDFExtract) -> bool {
+pub fn validate(submission: &SubmittedProposal, extracted: &PDFExtract) -> VerificationStatus {
 
   let cif_check: bool = validate_cif(&submission, &extracted);
 
@@ -24,11 +24,11 @@ pub fn validate(submission: &SubmittedProposal, extracted: &PDFExtract) -> bool 
   match validator {
     false => {
       println!("Data mismatch found between submitted details and uploaded credit proposal");
-      validator
+      VerificationStatus::RequiresAmendment
     }
     true => {
       println!("Data on submitted details and uploaded credit proposal matches.");
-      validator
+      VerificationStatus::Verified
     }
   }
 
