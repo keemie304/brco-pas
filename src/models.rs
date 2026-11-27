@@ -231,7 +231,7 @@ impl SubmissionStatus {
   }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq,Hash)]
 pub enum RequestType {
   New,
   Increase,
@@ -264,7 +264,10 @@ pub enum VerificationError {
   CustomerNameMismatch,
   AONameMismatch,
   AOCodeMismatch,
+  RequestTypeMissing,
   RequestTypeMismatch,
+  MissingRequestType(RequestType),
+  UnexpectedRequestType(RequestType),
 }
 
 #[derive(Debug,Clone,PartialEq,Eq)]

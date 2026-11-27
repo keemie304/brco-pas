@@ -7,7 +7,8 @@ from the Credit Proposal and evaluates whether they are a match.
 A match will return 'true' while a mismatch will return 'false'.
 
  */
-use crate::models::{SubmittedProposal,PDFExtract,RequestType,VerificationStatus,VerificationError,VerificationReport};
+use crate::models::{PDFExtract, RequestType, SubmittedProposal, VerificationError::{self, MissingRequestType}, VerificationReport, VerificationStatus};
+use std::{collections::HashSet, hash::Hash};
 
 pub fn validate(submission: &SubmittedProposal, extraction: &PDFExtract) -> VerificationReport {
   let checks = [
@@ -15,10 +16,13 @@ pub fn validate(submission: &SubmittedProposal, extraction: &PDFExtract) -> Veri
     validate_name(submission,extraction),
     validate_ao_name(submission,extraction),
     validate_ao_code(submission,extraction),
-    validate_request_type(submission, extraction),
   ];
 
-  let errors: Vec<VerificationError> = checks.into_iter().filter_map(|result|result.err()).collect();
+  let mut errors: Vec<VerificationError> = checks.into_iter().filter_map(|result|result.err()).collect();
+
+  errors.extend(
+    validate_request_type(submission, extraction)
+  );
 
   let verification_status = if errors.is_empty() {
     VerificationStatus::Verified
@@ -79,14 +83,40 @@ pub fn validate_ao_code(submission: &SubmittedProposal,extracted:&PDFExtract) ->
 
 }
 
-pub fn validate_request_type(submission:&SubmittedProposal, extracted: &PDFExtract) -> Result<(),VerificationError> {
-  let submitted_request_type= submission.get_submitted_request_type().to_vec();
+pub fn validate_request_type(
+  submission: &SubmittedProposal,
+  extracted: &PDFExtract,
+) -> Vec<VerificationError> {
+  let submitted_types: &[RequestType] = submission.get_submitted_request_type();
+  let extracted_types: &[RequestType] = extracted.get_extracted_request_type();
 
-  let extracted_request_type  = extracted.get_extracted_request_type().to_vec();
+  let submitted_set: HashSet<RequestType> = submitted_types.iter().copied().collect();
 
-  if submitted_request_type != extracted_request_type {
-    return Err(VerificationError::RequestTypeMismatch);
+  let extracted_set: HashSet<RequestType> = extracted_types.iter().copied().collect();
+
+  let mut error_vec: Vec<VerificationError> =  Vec::new();
+
+  if submitted_set.is_empty() && extracted_set.is_empty() {
+     error_vec.push(VerificationError::RequestTypeMissing);
   }
 
-  Ok(())
+  if submitted_set.len() != submitted_types.len() || extracted_set.len() != extracted_types.len() {
+    error_vec.push(VerificationError::RequestTypeMismatch);
+  }
+
+  for missing in submitted_set.difference(&extracted_set) {
+    error_vec.push(
+      VerificationError::MissingRequestType(*missing)
+    );
+  }
+
+  for unexpected in extracted_set.difference(&submitted_set) {
+    error_vec.push(
+      VerificationError::UnexpectedRequestType(*unexpected)
+    );
+  }
+
+
+
+  error_vec
 }

@@ -21,7 +21,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     String::from("Test 5 Sendirian Berhad"),
     String::from("Test AO Four"),
     String::from("106"),
-    vec![RequestType::Discussion, RequestType::AnnualReview],
+    vec![RequestType::Discussion, RequestType::InterimReview],
   );
 
 
