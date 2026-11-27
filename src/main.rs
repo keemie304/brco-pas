@@ -16,9 +16,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
   println!("GETTING SUBMITTED DETAILS...");
 
-  let submission = Submission::new(
-    String::from("102965"),
-    String::from("Test Four Sendirian Berhad"),
+  let submission: Submission = Submission::new(
+    String::from("102935"),
+    String::from("Test 5 Sendirian Berhad"),
     String::from("Test AO Four"),
     String::from("106"),
     vec![RequestType::Discussion, RequestType::AnnualReview],
@@ -27,7 +27,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
   println!("SUBMITTED DETAILS RECEIVED\n {:#?}\n", submission);
 
-
+ 
 
 
 
@@ -37,26 +37,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
   println!("Submission logged in {:#?}",db_submission);
 
-  let validate = validate(&db_submission, &filepath);
+  let validator = validate(&db_submission, &filepath);
 
-  update_verification_status(&conn, &mut db_submission, validate)?;
+  println!("The verification status is {:#?}",validator);
+
+  update_verification_status(&conn, &mut db_submission, validator.verification_status)?;
 
   let cp_registration = log_credit_proposal(&mut conn,&mut db_submission,2026)?;
 
-  let queried_submission = query_submission(&conn, "SUB26120006")?;
+  let queried_submission = query_submission(&conn, "SUB26120009")?;
 
   println!("queried_submission is {:#?}\n",queried_submission);
 
   println!("Credit proposal = {:#?}",cp_registration);
 
-  /*
-  if validation_check  {
-    create_entry(&mut conn, &submission, 2026)?;
-  } else {
-    println!("Data mismatch, submitted proposal cannot be logged onto database until manual review");
-  }
-
-   */
 
 
   Ok(())

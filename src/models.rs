@@ -258,9 +258,17 @@ impl RequestType {
   
 }
 
-pub enum ValidationError {
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum VerificationError {
   CIFMismatch,
   CustomerNameMismatch,
   AONameMismatch,
-  
+  AOCodeMismatch,
+  RequestTypeMismatch,
+}
+
+#[derive(Debug,Clone,PartialEq,Eq)]
+pub struct VerificationReport {
+  pub verification_status:VerificationStatus,
+  pub errors: Vec<VerificationError>,
 }
